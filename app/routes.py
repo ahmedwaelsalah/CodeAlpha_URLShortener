@@ -18,15 +18,6 @@ def is_valid_url(value):
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
-def is_valid_short_code(value):
-    allowed = set(ALPHABET + "-_")
-    return (
-        isinstance(value, str)
-        and 3 <= len(value) <= 32
-        and all(character in allowed for character in value)
-    )
-
-
 def generate_short_code(length=6):
     while True:
         code = "".join(secrets.choice(ALPHABET) for _ in range(length))
@@ -43,21 +34,11 @@ def health():
 def shorten_url():
     payload = request.get_json(silent=True) or {}
     original_url = payload.get("url")
-    custom_code = payload.get("custom_code")
 
     if not is_valid_url(original_url):
         return jsonify({"error": "A valid http or https URL is required."}), 400
 
-    if custom_code is not None:
-        if not is_valid_short_code(custom_code):
-            return jsonify({"error": "custom_code must be 3-32 URL-safe characters."}), 400
-        if ShortURL.query.filter_by(short_code=custom_code).first():
-            return jsonify({"error": "custom_code is already in use."}), 409
-        short_code = custom_code
-    else:
-        short_code = generate_short_code()
-
-    short_url = ShortURL(original_url=original_url, short_code=short_code)
+    short_url = ShortURL(original_url=original_url, short_code=generate_short_code())
     db.session.add(short_url)
     db.session.commit()
 
@@ -88,7 +69,7 @@ def follow_short_url(short_code):
     if not short_url:
         return jsonify({"error": "short_code not found."}), 404
 
-    short_url.clicks += 1
+    short_url.click_count += 1
     db.session.commit()
 
     return redirect(short_url.original_url, code=302)

@@ -1,36 +1,150 @@
 # CodeAlpha URL Shortener
 
-A small Flask backend for shortening URLs with SQLite persistence.
+A Flask backend project for shortening long URLs, redirecting visitors through short codes, and tracking how many times each short URL is used.
+
+This project was built for the **CodeAlpha Backend Development Internship**.
+
+## Author
+
+Ahmed Wael Salah Mohammed AlSheikh
 
 ## Features
 
-- `POST /api/shorten` creates a short URL.
-- `GET /<short_code>` redirects to the original URL and increments click count.
-- `GET /api/stats/<short_code>` returns metadata and click count.
-- `GET /api/health` returns service health.
+- Create short URLs from valid `http` or `https` links.
+- Redirect short codes to the original URLs.
+- Track `click_count` every time a short URL is visited.
+- Return clean JSON error responses for invalid input and missing short codes.
+- Persist data with SQLite.
+- Include pytest coverage for the API.
+
+## Tech Stack
+
+- Python
+- Flask
+- Flask-SQLAlchemy
+- SQLite
+- python-dotenv
+- pytest
+
+## Project Structure
+
+```text
+CodeAlpha_URLShortener/
+├── app/
+│   ├── __init__.py
+│   ├── extensions.py
+│   ├── models.py
+│   └── routes.py
+├── tests/
+│   ├── conftest.py
+│   └── test_routes.py
+├── run.py
+├── requirements.txt
+├── pytest.ini
+├── .gitignore
+├── AGENTS.md
+└── README.md
+```
 
 ## Setup
 
-Use the existing virtual environment from this project folder:
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate the virtual environment on Linux or macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-The required packages are listed in `requirements.txt`.
+Activate the virtual environment on Windows PowerShell:
 
-## Run
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+This repository already uses SQLite by default. The database file is created at:
+
+```text
+instance/urlshortener.sqlite
+```
+
+You can override the database with a `.env` file:
+
+```text
+DATABASE_URL=sqlite:///instance/urlshortener.sqlite
+```
+
+## Run the App
 
 ```bash
 python run.py
 ```
 
-The app stores its SQLite database in `instance/urlshortener.sqlite` by default.
-Set `DATABASE_URL` in a `.env` file to override it.
+The local API will be available at:
 
-## API
+```text
+http://127.0.0.1:5000
+```
 
-Create a short URL:
+## Run Tests
+
+```bash
+pytest
+```
+
+Or use the project virtual environment directly:
+
+```bash
+.venv/bin/pytest
+```
+
+## API Endpoints
+
+### Health Check
+
+```http
+GET /api/health
+```
+
+Example request:
+
+```bash
+curl http://127.0.0.1:5000/api/health
+```
+
+Expected response:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+### Create a Short URL
+
+```http
+POST /api/shorten
+```
+
+Request body:
+
+```json
+{
+  "url": "https://example.com"
+}
+```
+
+Example request:
 
 ```bash
 curl -X POST http://127.0.0.1:5000/api/shorten \
@@ -38,16 +152,116 @@ curl -X POST http://127.0.0.1:5000/api/shorten \
   -d '{"url": "https://example.com"}'
 ```
 
-Create a short URL with a custom code:
+Expected response:
+
+```json
+{
+  "original_url": "https://example.com",
+  "short_code": "abc123",
+  "short_url": "http://127.0.0.1:5000/abc123"
+}
+```
+
+### Missing URL Error
+
+Example request:
 
 ```bash
 curl -X POST http://127.0.0.1:5000/api/shorten \
   -H "Content-Type: application/json" \
-  -d '{"url": "https://example.com", "custom_code": "example"}'
+  -d '{}'
 ```
 
-## Test
+Expected response:
+
+```json
+{
+  "error": "A valid http or https URL is required."
+}
+```
+
+### Invalid URL Error
+
+Example request:
 
 ```bash
-pytest
+curl -X POST http://127.0.0.1:5000/api/shorten \
+  -H "Content-Type: application/json" \
+  -d '{"url": "not-a-url"}'
 ```
+
+Expected response:
+
+```json
+{
+  "error": "A valid http or https URL is required."
+}
+```
+
+### Redirect to the Original URL
+
+```http
+GET /<short_code>
+```
+
+Example request:
+
+```bash
+curl -i http://127.0.0.1:5000/abc123
+```
+
+Expected response:
+
+```text
+HTTP/1.1 302 FOUND
+Location: https://example.com
+```
+
+### Get Short URL Stats
+
+```http
+GET /api/stats/<short_code>
+```
+
+Example request:
+
+```bash
+curl http://127.0.0.1:5000/api/stats/abc123
+```
+
+Expected response:
+
+```json
+{
+  "original_url": "https://example.com",
+  "short_code": "abc123",
+  "click_count": 1,
+  "created_at": "2026-06-29T10:00:00.000000"
+}
+```
+
+### Short Code Not Found
+
+Example request:
+
+```bash
+curl http://127.0.0.1:5000/api/stats/invalidcode
+```
+
+Expected response:
+
+```json
+{
+  "error": "short_code not found."
+}
+```
+
+## GitHub Submission Note
+
+Before submitting to CodeAlpha:
+
+1. Run `.venv/bin/pytest` and confirm all tests pass.
+2. Start the app with `python run.py`.
+3. Manually test the API with the curl examples above.
+4. Commit the final project files.
+5. Push the repository to GitHub and submit the GitHub repository link.

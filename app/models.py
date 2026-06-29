@@ -7,7 +7,7 @@ class ShortURL(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     original_url = db.Column(db.String(2048), nullable=False)
     short_code = db.Column(db.String(32), unique=True, nullable=False, index=True)
-    clicks = db.Column(db.Integer, nullable=False, default=0)
+    click_count = db.Column(db.Integer, nullable=False, default=0)
     created_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
@@ -18,6 +18,6 @@ class ShortURL(db.Model):
         return {
             "original_url": self.original_url,
             "short_code": self.short_code,
-            "clicks": self.clicks,
+            "click_count": self.click_count,
             "created_at": self.created_at.isoformat(),
         }
