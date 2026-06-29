@@ -13,6 +13,7 @@ Ahmed Wael Salah Mohammed AlSheikh
 - Create short URLs from valid `http` or `https` links.
 - Redirect short codes to the original URLs.
 - Track `click_count` every time a short URL is visited.
+- Use the optional browser frontend to shorten URLs from a simple page.
 - Return clean JSON error responses for invalid input and missing short codes.
 - Persist data with SQLite.
 - Include pytest coverage for the API.
@@ -34,7 +35,9 @@ CodeAlpha_URLShortener/
 │   ├── __init__.py
 │   ├── extensions.py
 │   ├── models.py
-│   └── routes.py
+│   ├── routes.py
+│   └── templates/
+│       └── index.html
 ├── tests/
 │   ├── conftest.py
 │   └── test_routes.py
@@ -95,6 +98,14 @@ The local API will be available at:
 ```text
 http://127.0.0.1:5000
 ```
+
+The optional browser frontend is available at:
+
+```text
+http://127.0.0.1:5000/
+```
+
+Open that page, enter a long `http` or `https` URL, and click **Shorten** to see the generated short URL.
 
 ## Run Tests
 

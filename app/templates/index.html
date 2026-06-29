@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CodeAlpha URL Shortener</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            line-height: 1.5;
+            color: #222;
+        }
+
+        main {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        form {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.7rem;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 0.7rem 1rem;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .result,
+        .error {
+            margin-top: 1rem;
+            word-break: break-word;
+        }
+
+        .error {
+            color: #b00020;
+        }
+
+        @media (max-width: 520px) {
+            form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>CodeAlpha URL Shortener</h1>
+
+        <form id="shorten-form">
+            <input
+                id="url-input"
+                name="url"
+                type="url"
+                placeholder="https://example.com/long-url"
+                required
+            >
+            <button type="submit">Shorten</button>
+        </form>
+
+        <div id="result" class="result" aria-live="polite"></div>
+        <div id="error" class="error" aria-live="polite"></div>
+    </main>
+
+    <script>
+        const form = document.getElementById("shorten-form");
+        const urlInput = document.getElementById("url-input");
+        const result = document.getElementById("result");
+        const error = document.getElementById("error");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            result.textContent = "";
+            error.textContent = "";
+
+            try {
+                const response = await fetch("/api/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ url: urlInput.value }),
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    error.textContent = data.error || "Something went wrong.";
+                    return;
+                }
+
+                const link = document.createElement("a");
+                link.href = data.short_url;
+                link.textContent = data.short_url;
+                result.textContent = "Short URL: ";
+                result.appendChild(link);
+                form.reset();
+            } catch (requestError) {
+                error.textContent = "Could not shorten the URL. Please try again.";
+            }
+        });
+    </script>
+</body>
+</html>

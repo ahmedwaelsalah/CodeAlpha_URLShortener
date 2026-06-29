@@ -9,6 +9,17 @@ def test_health_check(client):
     assert response.get_json() == {"status": "ok"}
 
 
+def test_index_page_renders_frontend(client):
+    response = client.get("/")
+    page = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "CodeAlpha URL Shortener" in page
+    assert 'id="url-input"' in page
+    assert "Shorten" in page
+    assert 'fetch("/api/shorten"' in page
+
+
 def test_shorten_url_generates_code(client):
     response = create_short_url(client)
     body = response.get_json()

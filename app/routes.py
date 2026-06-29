@@ -2,7 +2,7 @@ import secrets
 import string
 from urllib.parse import urlparse
 
-from flask import Blueprint, jsonify, redirect, request
+from flask import Blueprint, jsonify, redirect, render_template, request
 
 from app.extensions import db
 from app.models import ShortURL
@@ -28,6 +28,11 @@ def generate_short_code(length=6):
 @api.get("/api/health")
 def health():
     return jsonify({"status": "ok"}), 200
+
+
+@api.get("/")
+def index():
+    return render_template("index.html")
 
 
 @api.post("/api/shorten")
