@@ -3,6 +3,7 @@ import string
 from urllib.parse import urlparse
 
 from flask import Blueprint, jsonify, redirect, render_template, request
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import ShortURL
@@ -11,10 +12,16 @@ from app.models import ShortURL
 api = Blueprint("api", __name__)
 
 ALPHABET = string.ascii_letters + string.digits
+MAX_URL_LENGTH = 2048
+SHORT_CODE_RETRY_LIMIT = 5
+SHORT_CODE_GENERATION_ERROR = "Could not generate a unique short code. Please try again."
 
 
 def is_valid_url(value):
-    parsed = urlparse(value or "")
+    if not isinstance(value, str) or not value or len(value) > MAX_URL_LENGTH:
+        return False
+
+    parsed = urlparse(value)
     return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
 
 
@@ -43,9 +50,17 @@ def shorten_url():
     if not is_valid_url(original_url):
         return jsonify({"error": "A valid http or https URL is required."}), 400
 
-    short_url = ShortURL(original_url=original_url, short_code=generate_short_code())
-    db.session.add(short_url)
-    db.session.commit()
+    for _ in range(SHORT_CODE_RETRY_LIMIT):
+        short_url = ShortURL(original_url=original_url, short_code=generate_short_code())
+        db.session.add(short_url)
+
+        try:
+            db.session.commit()
+            break
+        except IntegrityError:
+            db.session.rollback()
+    else:
+        return jsonify({"error": SHORT_CODE_GENERATION_ERROR}), 500
 
     return (
         jsonify(

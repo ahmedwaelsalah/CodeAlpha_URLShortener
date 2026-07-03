@@ -51,7 +51,7 @@ CodeAlpha_URLShortener/
 
 ## Setup
 
-Create a virtual environment:
+Create a fresh virtual environment:
 
 ```bash
 python -m venv .venv
@@ -72,7 +72,7 @@ Activate the virtual environment on Windows PowerShell:
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 This repository already uses SQLite by default. The database file is created at:
@@ -89,8 +89,17 @@ DATABASE_URL=sqlite:///instance/urlshortener.sqlite
 
 ## Run the App
 
+`python run.py` is intended for local development only. Debug mode is off by default.
+To enable Flask debug mode locally, set `FLASK_DEBUG=true`.
+
 ```bash
-python run.py
+.venv/bin/python run.py
+```
+
+Optional debug mode:
+
+```bash
+FLASK_DEBUG=true .venv/bin/python run.py
 ```
 
 The local API will be available at:
@@ -109,14 +118,17 @@ Open that page, enter a long `http` or `https` URL, and click **Shorten** to see
 
 ## Run Tests
 
+After installing dependencies, run the test suite with:
+
 ```bash
-pytest
+.venv/bin/python -m pytest
 ```
 
-Or use the project virtual environment directly:
+If your virtual environment is missing test dependencies, reinstall them from the pinned
+requirements file:
 
 ```bash
-.venv/bin/pytest
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ## API Endpoints
@@ -271,8 +283,8 @@ Expected response:
 
 Before submitting to CodeAlpha:
 
-1. Run `.venv/bin/pytest` and confirm all tests pass.
-2. Start the app with `python run.py`.
+1. Run `.venv/bin/python -m pytest` and confirm all tests pass.
+2. Start the development app with `.venv/bin/python run.py`.
 3. Manually test the API with the curl examples above.
 4. Commit the final project files.
 5. Push the repository to GitHub and submit the GitHub repository link.
